@@ -18,6 +18,7 @@ layout / UX / UI and the product catalogue.
 | Database | MariaDB 11 schema (`database/schema.sql`) + generated seed (`database/seed.sql`) + importer that clones the **whole live catalogue** |
 | Cart | Client cart with slide-over drawer, quantity control and a checkout that writes to MariaDB (`orders` / `order_items`) |
 | Data snapshot | `server/data/catalog.json` — 207 real products / 48 categories / 7 posts harvested from the live site, used automatically when MariaDB is not reachable |
+| Assets out of git | images/PDFs live in the Google Drive folder “APH Website — Assets” and are served from `APH_ASSETS_DIR` (or a CDN via `NUXT_PUBLIC_ASSET_BASE`) — `npm run assets:plan \| fetch \| verify` |
 | Migration tooling | Delta sync, parity checker, edge canary router (nginx + Cloudflare) and an app-level WordPress compatibility layer — see [§6](#6-zero-downtime-migration-wordpress-stays-live) |
 
 ### Design/UX elements cloned from the original
@@ -155,6 +156,7 @@ docs/SUBDOMAIN-SETUP.md       staging/uat sub-domains, noindex layers
 docs/DEPLOY-MULTI-DOMAIN.md   deploying several domains from one host (Thai)
 docs/URL-MAP.md               which URL serves what: DNS, TLS, redirects, canonical host
 docs/STATUS.md                living status report: done / not-yet-verified / blockers / next steps
+docs/ASSETS.md                images live in Google Drive, not in git (fetch/sync/verify)
 docker-compose.yml         MariaDB 11 with utf8mb4 + healthcheck
 ```
 

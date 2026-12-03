@@ -26,7 +26,12 @@
     "deploy:uat": "./deploy/deploy.sh --env uat",
     "deploy:www": "./deploy/deploy.sh --env www",
     "db:refresh": "./deploy/refresh-db.sh",
-    "urls": "node scripts/url-map.mjs"
+    "urls": "node scripts/url-map.mjs",
+    "assets:plan": "node scripts/assets.mjs plan",
+    "assets:fetch": "node scripts/assets.mjs fetch",
+    "assets:manifest": "node scripts/assets.mjs manifest",
+    "assets:verify": "node scripts/assets.mjs verify",
+    "assets:drive": "node scripts/assets.mjs drive"
   },
   "dependencies": {
     "mysql2": "^3.24.6",

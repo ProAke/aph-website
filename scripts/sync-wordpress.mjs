@@ -9,7 +9,7 @@
  *   npm run sync -- --full       # ignore watermarks, re-read everything
  *   npm run sync -- --content   # only titles/descriptions/posts (cheap, every 5 min)
  *   npm run sync -- --prices    # only price / stock / images (WC Store API sweep)
- *   npm run sync -- --images    # also mirror new images into public/images/products
+ *   npm run sync -- --images    # also mirror new images into APH_ASSETS_DIR (never into git)
  *   npm run sync -- --dry-run   # report only, no writes
  *   npm run sync -- --json      # machine-readable report (for monitoring / cron alerts)
  *
@@ -21,7 +21,8 @@ import { mkdir } from 'node:fs/promises'
 import { createWriteStream } from 'node:fs'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
-import { extname } from 'node:path'
+import { extname, join, dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { dbConfig, WP_BASE } from './env.mjs'
 
 const argv = process.argv.slice(2)
@@ -43,6 +44,17 @@ const ONLY_PRICES = flag('prices')
 const VERBOSE = flag('verbose')
 const MAX_RUNTIME_MS = Number(value('max-runtime', '600')) * 1000
 const PER_PAGE = 100
+
+// Images live outside the repository (see docs/ASSETS.md): /srv/aph/assets by default,
+// or APH_ASSETS_DIR. The WordPress upload path is preserved so URLs never change.
+const ASSETS_DIR = resolve(process.env.APH_ASSETS_DIR || join(dirname(fileURLToPath(import.meta.url)), '..', '.assets'))
+
+/** "https://site/wp-content/uploads/2026/08/X.jpg" → "2026/08/X.jpg" */
+function assetKey(url) {
+  const m = /\/wp-content\/uploads\/([^?#]+)/.exec(String(url || ''))
+  if (m) return decodeURIComponent(m[1])
+  return `${Date.now()}${extname(new URL(url).pathname) || '.jpg'}`
+}
 
 const startedAt = Date.now()
 const report = {
@@ -223,10 +235,12 @@ if (!ONLY_CONTENT) {
           try {
             const res = await fetch(url, { headers: { 'user-agent': 'APH-Nuxt-Sync/1.0' }, signal: AbortSignal.timeout(60_000) })
             if (res.ok) {
-              await mkdir(new URL('../public/images/products/', import.meta.url), { recursive: true })
-              const file = `${p.slug}-${pos}${extname(new URL(url).pathname) || '.jpg'}`
-              await pipeline(Readable.fromWeb(res.body), createWriteStream(new URL(`../public/images/products/${file}`, import.meta.url)))
-              url = `/images/products/${file}`
+              const key = assetKey(url)
+              const dest = join(ASSETS_DIR, 'wp-content', 'uploads', key)
+              await mkdir(dirname(dest), { recursive: true })
+              await pipeline(Readable.fromWeb(res.body), createWriteStream(dest))
+              // keep the WordPress path: the same URL keeps working before and after cut-over
+              url = `/wp-content/uploads/${key}`
               report.images++
             }
           } catch (err) { warn(`image ${img.src}: ${err.message}`) }

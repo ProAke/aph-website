@@ -10,3 +10,4 @@ public/images/products/*
 deploy/generated/
 reports/
 current-*
+.assets/

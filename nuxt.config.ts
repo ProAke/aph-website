@@ -61,7 +61,10 @@ export default defineNuxtConfig({
       zeroPriceStyle: process.env.NUXT_PUBLIC_ZERO_PRICE_STYLE || 'quote',
       // Staging subdomain guard: NUXT_PUBLIC_ROBOTS_NOINDEX=1 keeps every search engine out
       // (X-Robots-Tag + meta robots + robots.txt) until the real cut-over.
-      robotsNoindex: process.env.NUXT_PUBLIC_ROBOTS_NOINDEX === '1'
+      robotsNoindex: process.env.NUXT_PUBLIC_ROBOTS_NOINDEX === '1',
+      // Where images/PDFs are served from. Empty = same host under /wp-content/uploads/…
+      // Set to a CDN/asset origin when assets live outside this server. See docs/ASSETS.md
+      assetBase: process.env.NUXT_PUBLIC_ASSET_BASE || ''
     }
   },
 

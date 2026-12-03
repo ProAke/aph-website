@@ -13,7 +13,7 @@
 | --- | --- | --- |
 | Nuxt 3 rewrite (SSR) | ✅ | 14 หน้า, 16 คอมโพเนนต์, 13 API endpoints |
 | แคตตาล็อกสินค้า | ✅ | 207 สินค้า · 48 หมวด (มีลำดับชั้น) · 7 บทความ · 484 KB |
-| รูปสินค้า | ⚠️ | 202/207 มีรูป (อ้าง URL เดิมของ WordPress — ยังไม่ได้ mirror มาเครื่อง) |
+| รูปสินค้า | ⚠️ | 202/207 มีรูป — **ย้ายไปเก็บที่ Google Drive แล้ว** (ไม่เข้า git); ไฟล์จริงยังต้องดึงด้วย `npm run assets:fetch` บนเครื่องที่ต่อเน็ตได้ |
 | MariaDB schema + seed | ✅ (โค้ด) | `database/schema.sql`, `seed.sql`, `migrations/001-sync.sql` — ผ่านการ parse 788/788 statements |
 | URL/พฤติกรรมเดิม | ✅ | `/product/x/`, `/product-category/a/b/`, `?s=`, `?add-to-cart=`, `/sitemap.xml` (269 URL), `/robots.txt`, `/wp-content/uploads/*`, `/my-account` → WP |
 | Delta sync | ✅ (โค้ด) | `npm run sync` (watermark, soft delete, image mirror, `import_runs`) |
@@ -22,7 +22,7 @@
 | Sub-domain staging/UAT | ✅ (config) | noindex 4 ชั้น, Basic Auth, `npm run check:staging` (19 ข้อ) |
 | Deploy แยกโดเมน | ✅ (ทดสอบจริง) | atomic release, auto-rollback, blue/green www (:3020/:3030) |
 | URL map + ตัวตรวจ | ✅ | `npm run urls`, `npm run urls -- --check` |
-| เอกสาร | ✅ | 5 ฉบับ: migration, subdomain, deploy, URL map, สถานะ (ไฟล์นี้) |
+| เอกสาร | ✅ | 6 ฉบับ: migration, subdomain, deploy, URL map, assets, สถานะ (ไฟล์นี้) |
 
 **ทดสอบล่าสุด (dev server, วันนี้):** `/` `/products` `/product-category/xlr/` `/product/sp-4-mdvt-8/` `/articles`
 `/catalogs` `/dealers` `/about` `/contact` `/cart` `/checkout` `/search` `/sitemap.xml` `/robots.txt` `/api/health` → **200 ทั้งหมด**, `/?s=xlr` → 302

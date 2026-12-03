@@ -84,7 +84,7 @@ const toCard = (r: Row): ProductCard => ({
   id: r.id, slug: r.slug, name: r.name, sku: r.sku, series: null,
   price: Number(r.price || 0), currency: r.currency || 'THB',
   inStock: !!r.in_stock, isFeatured: !!r.is_featured,
-  image: r.image_url || null, categories: [], shortDescription: r.short_description || null
+  image: assetUrl(r.image_url) || null, categories: [], shortDescription: r.short_description || null
 })
 
 async function toDetail(r: Row): Promise<ProductDetail> {
@@ -93,7 +93,7 @@ async function toDetail(r: Row): Promise<ProductDetail> {
   return {
     ...card,
     description: r.description || null,
-    images: images.map((i) => i.url),
+    images: assetUrls(images.map((i) => i.url)),
     datasheetUrl: r.datasheet_url || null,
     wpPermalink: r.wp_permalink || null,
     specs: { SKU: r.sku, Series: card.categories[0]?.name || '' } as Record<string, string>
@@ -205,7 +205,7 @@ export const sqlStore: Store = {
     )
     return rows.map((p): Post => ({
       id: p.id, slug: p.slug, title: p.title, excerpt: p.excerpt, content: p.content,
-      image: p.image_url, category: p.category, kind: p.kind, publishedAt: p.published_at
+      image: assetUrl(p.image_url), category: p.category, kind: p.kind, publishedAt: p.published_at
     }))
   },
 
@@ -215,13 +215,13 @@ export const sqlStore: Store = {
     const p = rows[0]
     return {
       id: p.id, slug: p.slug, title: p.title, excerpt: p.excerpt, content: p.content,
-      image: p.image_url, category: p.category, kind: p.kind, publishedAt: p.published_at
+      image: assetUrl(p.image_url), category: p.category, kind: p.kind, publishedAt: p.published_at
     } as Post
   },
 
   async catalogs(): Promise<Catalog[]> {
     const rows = await query<Row>('SELECT title, series, image_url, file_url FROM catalogs ORDER BY sort_order, id')
-    return rows.map((c) => ({ title: c.title, series: c.series, image: c.image_url, file: c.file_url }))
+    return rows.map((c) => ({ title: c.title, series: c.series, image: assetUrl(c.image_url), file: assetUrl(c.file_url) || c.file_url }))
   },
 
   async dealers(): Promise<Dealer[]> {
@@ -232,7 +232,7 @@ export const sqlStore: Store = {
   async banners() {
     const rows = await query<Row>('SELECT * FROM banners WHERE is_active = 1 ORDER BY slot, sort_order, id')
     const map = (b: Row): Banner => ({
-      title: b.title, subtitle: b.subtitle, image: b.image_url,
+      title: b.title, subtitle: b.subtitle, image: assetUrl(b.image_url),
       link: b.link_url, linkLabel: b.link_label || 'ดูรายละเอียด', sort_order: b.sort_order
     })
     return {

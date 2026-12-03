@@ -44,7 +44,7 @@ function toCard(p: Row): ProductCard {
     id: p.id, slug: p.slug, name: p.name, sku: p.sku || null, series: p.series || null,
     price: Number(p.price || 0), currency: p.currency || 'THB',
     inStock: !!p.in_stock, isFeatured: !!p.is_featured,
-    image: p.images?.[0]?.url || null, categories: catRefs(p),
+    image: assetUrl(p.images?.[0]?.url) || null, categories: catRefs(p),
     shortDescription: p.short_description || null
   }
 }
@@ -53,7 +53,7 @@ function toDetail(p: Row): ProductDetail {
   return {
     ...toCard(p),
     description: p.description || null,
-    images: (p.images || []).map((i: Row) => i.url),
+    images: assetUrls((p.images || []).map((i: Row) => i.url)),
     datasheetUrl: p.datasheet_url || null,
     wpPermalink: p.wp_permalink || null,
     specs: { SKU: p.sku, Series: p.series, ...(p.specs || {}) } as Record<string, string>
@@ -148,7 +148,7 @@ export const jsonStore: Store = {
     if (opts.limit) rows = rows.slice(0, opts.limit)
     return rows.map((p): Post => ({
       id: p.id, slug: p.slug, title: p.title, excerpt: p.excerpt, content: null,
-      image: p.image, category: p.category, kind: p.kind, publishedAt: p.published_at
+      image: assetUrl(p.image), category: p.category, kind: p.kind, publishedAt: p.published_at
     }))
   },
 
@@ -158,7 +158,7 @@ export const jsonStore: Store = {
   },
 
   async catalogs(): Promise<Catalog[]> {
-    return data.catalogs.map((c) => ({ title: c.title, series: c.series, image: c.image, file: c.file }))
+    return data.catalogs.map((c) => ({ title: c.title, series: c.series, image: assetUrl(c.image), file: assetUrl(c.file) || c.file }))
   },
 
   async dealers(): Promise<Dealer[]> {
@@ -167,7 +167,7 @@ export const jsonStore: Store = {
 
   async banners() {
     const map = (b: Row): Banner => ({
-      title: b.title, kicker: b.kicker, subtitle: b.subtitle, image: b.image,
+      title: b.title, kicker: b.kicker, subtitle: b.subtitle, image: assetUrl(b.image),
       link: b.link, linkLabel: b.linkLabel, theme: b.theme, sort_order: b.sort_order
     })
     return {

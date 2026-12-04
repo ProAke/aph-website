@@ -7,6 +7,22 @@
 
 ---
 
+## 0. ผลตรวจโดเมนจริง (4 ธ.ค. 2026)
+
+| URL | ตอบกลับ | แปลว่า |
+| --- | --- | --- |
+| `https://www.aph-ita.co.th` | WordPress (หน้าแรกเต็ม, `฿0.00`, ปุ่ม Add to cart) | เว็บจริงยังเป็น WordPress ตามแผน |
+| `https://staging.aph-ita.co.th` | **Plesk “Domain Default page”** | DNS ชี้ถูกเครื่องแล้ว แต่ **ยังไม่ได้ติดตั้งแอป** |
+| `https://uat.aph-ita.co.th` | **Plesk “Domain Default page”** | เหมือนกัน — ยังไม่มีเวอร์ชันใดรันอยู่ |
+| `www…/api/health` | ไม่ตอบ JSON | ยืนยันว่า www ยังไม่ใช่ Nuxt |
+
+**สรุป: ยังไม่มี PR/commit ไหนถูก deploy ขึ้น uat หรือ staging เลย** — ทั้งสองตอบเป็นหน้า default ของ Plesk
+(โฮสต์เป็น Plesk → ต้องเลือกวิธีติดตั้งตาม `DEPLOY-MULTI-DOMAIN.md §10` ก่อน)
+
+หลังติดตั้งแล้ว ตรวจได้ทุกเมื่อด้วย `npm run version -- --all` (ต้องมี endpoint `/api/version` ซึ่งเพิ่มใน PR นี้)
+
+---
+
 ## 1. เสร็จแล้ว และตรวจแล้วในเครื่องนี้
 
 | ด้าน | สถานะ | หลักฐาน |
@@ -22,6 +38,7 @@
 | Sub-domain staging/UAT | ✅ (config) | noindex 4 ชั้น, Basic Auth, `npm run check:staging` (19 ข้อ) |
 | Deploy แยกโดเมน | ✅ (ทดสอบจริง) | atomic release, auto-rollback, blue/green www (:3020/:3030) |
 | URL map + ตัวตรวจ | ✅ | `npm run urls`, `npm run urls -- --check` |
+| ตัวบอกเวอร์ชันที่รันอยู่ | ✅ | `/api/version` + `npm run version -- --all` (env, commit, release, deployedAt, uptime) |
 | เอกสาร | ✅ | 6 ฉบับ: migration, subdomain, deploy, URL map, assets, สถานะ (ไฟล์นี้) |
 
 **ทดสอบล่าสุด (dev server, วันนี้):** `/` `/products` `/product-category/xlr/` `/product/sp-4-mdvt-8/` `/articles`

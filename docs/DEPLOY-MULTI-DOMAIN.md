@@ -190,7 +190,79 @@ sudo -u aph ./deploy/deploy.sh --env staging
 
 ---
 
-## 9. Checklist ก่อน deploy ทุกครั้ง
+---
+
+## 9. รู้ได้อย่างไรว่าแต่ละโดเมนรันเวอร์ชันไหน (PR/commit ไหน)
+
+ทุก release มี `version.json` ที่ `deploy/deploy.sh` เขียนไว้ และ `/api/version` อ่านค่านั้น:
+
+```bash
+curl -s https://uat.aph-ita.co.th/api/version | jq
+# { "env":"uat", "commit":"da7d928b…", "release":"uat-20261203-2249-da7d928b…",
+#   "deployedAt":"2026-12-03T22:49:08Z", "indexable": false, "dataSource":"db" }
+```
+
+หรือใช้ตัวช่วยที่เทียบกับ `origin/main` ให้เลย:
+
+```bash
+npm run version                          # dev server ในเครื่อง
+npm run version -- --url https://uat.aph-ita.co.th
+npm run version -- --all                 # staging + uat + www พร้อมกัน
+npm run version -- --all --expect origin/main   # ใช้เป็น gate ใน CI
+```
+
+| ผลลัพธ์ | ความหมาย |
+| --- | --- |
+| `✔ uat … commit da7d928` | แอปทำงานและตรงกับ commit ที่ต้องการ |
+| `⚠ … ≠ <sha>` | แอปทำงานแต่ **เก่ากว่า** main → ต้อง deploy |
+| `✖ … Plesk default page — ยังไม่มีแอปบนโดเมนนี้` | DNS ชี้มาแล้วแต่ยังไม่ได้ติดตั้งแอป |
+| `✖ … เข้าไม่ถึง` | DNS/ไฟร์วอลล์/เซิร์ฟเวอร์มีปัญหา |
+
+`deploy.sh` เขียน `version.json` ให้อัตโนมัติทุกครั้ง (env, host, commit, ref, release, deployedAt, deployedBy)
+
+---
+
+## 10. ถ้าโฮสต์เป็น **Plesk** (กรณีของ aph-ita.co.th)
+
+ตรวจพบว่า `staging.` และ `uat.` ชี้ไปที่เซิร์ฟเวอร์ที่ตอบ **“Domain Default page” ของ Plesk**
+คือ DNS มีอยู่แล้ว แต่ยังไม่มีเว็บผูกกับ sub-domain เหล่านั้น — และ Plesk จัดการ nginx เอง
+(`/var/www/vhosts/system/<domain>/conf/`) จึง **ห้ามใช้ไฟล์ใน `deploy/nginx/` ตรง ๆ** บนเครื่องนี้
+
+มี 3 ทาง เลือกตามนโยบายโฮสต์:
+
+### ทาง A — ใช้ Plesk Node.js (เร็วที่สุด, ไม่ต้องมีเซิร์ฟเวอร์ใหม่)
+1. Plesk → **Websites & Domains → Add Subdomain** `staging` / `uat` (Document root ว่างไว้ก่อน)
+2. เปิด **Node.js** ของ sub-domain นั้น ตั้งค่า:
+   - Application root: `/srv/aph/current-3000` (หรือ `current-3010`)
+   - Application startup file: `.output/server/index.mjs`
+   - Application mode: `production`
+   - Custom environment variables: คัดลอกจาก `deploy/env/aph-nuxt-<port>.env.example`
+     (`APP_ENV`, `NUXT_PUBLIC_ROBOTS_NOINDEX=1`, `NUXT_LEGACY_ORIGIN`, `NUXT_DB_*`, `APH_ASSETS_DIR`)
+3. ใส่ noindex + cache ที่ช่อง **Additional nginx directives** ของ sub-domain:
+   ```nginx
+   add_header X-Robots-Tag "noindex, nofollow, noarchive, nosnippet" always;
+   add_header Cache-Control "no-store" always;
+   client_max_body_size 25m;
+   ```
+4. deploy ด้วยสคริปต์เดิม แต่ให้ Plesk เป็นคน restart:
+   ```bash
+   DEPLOY_RESTART_CMD='plesk ext nodejs --restart --domain uat.aph-ita.co.th' \
+     ./deploy/deploy.sh --env uat
+   ```
+   (ตรวจชื่อคำสั่งจริงบนเครื่อง: `plesk ext nodejs --help`)
+
+### ทาง B — Docker บน Plesk (ถ้าใช้ Plesk Docker extension)
+สร้าง image จาก `.output` แล้วผูก reverse proxy ผ่าน Plesk — ข้อดีคือแยก runtime ออกจาก Plesk
+
+### ทาง C — แยกเครื่อง (สิ่งที่ `deploy/deploy.sh` ออกแบบไว้)
+ชี้ DNS ของ `staging`/`uat`/`www` ไปที่ VPS ที่เราคุมเอง แล้วใช้ systemd + nginx ตามเอกสารนี้ทั้งหมด
+(ทางนี้คุมได้เต็มที่ที่สุด และตรงกับ zero-downtime plan ที่เตรียมไว้)
+
+> **ต้องตัดสินใจข้อนี้ก่อนเปิด staging** เพราะเปลี่ยนวิธี deploy และที่เก็บ config ทั้งหมด
+
+---
+
+## 11. Checklist ก่อน deploy ทุกครั้ง
 
 - [ ] merge เข้า `main` แล้ว (deploy ใช้ `origin/main` เป็นค่าเริ่มต้น)
 - [ ] `./deploy/deploy.sh --env staging` ผ่าน health + `check:staging`
@@ -199,7 +271,7 @@ sudo -u aph ./deploy/deploy.sh --env staging
 - [ ] www: deploy ช่วงที่มีคนเฝ้า 30 นาทีแรก
 - [ ] เก็บ log: `shared/deploy.log`, `journalctl -u aph-nuxt@<port> -n 100`
 
-## 10. คำถามที่พบบ่อย
+## 12. คำถามที่พบบ่อย
 
 **build ต้องทำทุก env ไหม?** ทำทุก env เพื่อความชัวร์ว่า release นั้น “แช่แข็ง” จริง (`--no-build` มีไว้ใช้เมื่อ deploy ซ้ำ release เดิม) — ใช้เวลา ~20 วินาทีต่อครั้ง
 

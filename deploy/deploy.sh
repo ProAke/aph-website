@@ -152,6 +152,23 @@ else
   fi
   # node_modules is shared (one install, all releases) — keeps each release small
   run ln -sfn "$SHARED_DIR/node_modules" "$NEW_REL/node_modules"
+
+  # version.json → /api/version answers "which PR/commit is live here?"
+  if [[ $DRY -eq 0 ]]; then
+    cat > "$NEW_REL/version.json" <<JSON
+{
+  "app": "aph-website",
+  "env": "${ENV_NAME}",
+  "host": "${ENV_HOST}",
+  "commit": "${SHA}",
+  "ref": "${REF}",
+  "release": "$(basename "$NEW_REL")",
+  "deployedAt": "$(date -u +%FT%TZ)",
+  "deployedBy": "$(whoami)@$(hostname 2>/dev/null || echo unknown)"
+}
+JSON
+    ok "version.json → commit ${SHA}"
+  fi
 fi
 
 # ── 3. build (public runtime config is injected at runtime, so one build fits all) ──

@@ -186,6 +186,7 @@ about the source.
 | `POST /api/orders` | create order (validates name/phone, writes `orders` + `order_items`) |
 | `POST /api/contact` | contact form (logs to server console; wire to SMTP/CRM) |
 | `GET /api/products/by-id/:id` | used by the compatibility layer for old `?add-to-cart=<id>` links |
+| `GET /api/version` | which env/commit/release this instance runs (written by `deploy.sh`) |
 | `GET /api/health` | `{ ok, dataSource }` |
 
 Non-API routes that keep the migration invisible:

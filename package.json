@@ -31,7 +31,8 @@
     "assets:fetch": "node scripts/assets.mjs fetch",
     "assets:manifest": "node scripts/assets.mjs manifest",
     "assets:verify": "node scripts/assets.mjs verify",
-    "assets:drive": "node scripts/assets.mjs drive"
+    "assets:drive": "node scripts/assets.mjs drive",
+    "version": "node scripts/check-version.mjs"
   },
   "dependencies": {
     "mysql2": "^3.24.6",

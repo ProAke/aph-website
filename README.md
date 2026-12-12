@@ -157,6 +157,8 @@ docs/DEPLOY-MULTI-DOMAIN.md   deploying several domains from one host (Thai)
 docs/URL-MAP.md               which URL serves what: DNS, TLS, redirects, canonical host
 docs/STATUS.md                living status report: done / not-yet-verified / blockers / next steps
 docs/ASSETS.md                images live in Google Drive, not in git (fetch/sync/verify)
+docs/UAT.md                   UAT status, checklist and issue-reporting rules
+docs/uat-issues.csv           issue register (source of truth for the Google Sheet)
 docker-compose.yml         MariaDB 11 with utf8mb4 + healthcheck
 ```
 

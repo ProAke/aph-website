@@ -19,6 +19,11 @@
 **สรุป: ยังไม่มี PR/commit ไหนถูก deploy ขึ้น uat หรือ staging เลย** — ทั้งสองตอบเป็นหน้า default ของ Plesk
 (โฮสต์เป็น Plesk → ต้องเลือกวิธีติดตั้งตาม `DEPLOY-MULTI-DOMAIN.md §10` ก่อน)
 
+ทั้งสามโดเมนชี้ IP เดียวกันคือ **203.146.252.149** (Plesk เครื่องเดียวกับเว็บ WordPress ปัจจุบัน)
+
+**ทะเบียนปัญหา UAT:** [Google Sheet](https://docs.google.com/spreadsheets/d/1x5Y2anszeVzBvfoYZ3i8-DJR4DnqACVBV1-tJeDAYvo/edit)
+· [โฟลเดอร์ Drive](https://drive.google.com/drive/folders/1i9lIn5f-Lk6idNntaNaRNuPf02wzZbvX) · ต้นฉบับ `docs/uat-issues.csv` (15 รายการ: Blocker 3 / High 5 / Medium 5 / Low 2)
+
 หลังติดตั้งแล้ว ตรวจได้ทุกเมื่อด้วย `npm run version -- --all` (ต้องมี endpoint `/api/version` ซึ่งเพิ่มใน PR นี้)
 
 ---
@@ -39,7 +44,7 @@
 | Deploy แยกโดเมน | ✅ (ทดสอบจริง) | atomic release, auto-rollback, blue/green www (:3020/:3030) |
 | URL map + ตัวตรวจ | ✅ | `npm run urls`, `npm run urls -- --check` |
 | ตัวบอกเวอร์ชันที่รันอยู่ | ✅ | `/api/version` + `npm run version -- --all` (env, commit, release, deployedAt, uptime) |
-| เอกสาร | ✅ | 6 ฉบับ: migration, subdomain, deploy, URL map, assets, สถานะ (ไฟล์นี้) |
+| เอกสาร | ✅ | 7 ฉบับ: migration, subdomain, deploy, URL map, assets, UAT, สถานะ (ไฟล์นี้) |
 
 **ทดสอบล่าสุด (dev server, วันนี้):** `/` `/products` `/product-category/xlr/` `/product/sp-4-mdvt-8/` `/articles`
 `/catalogs` `/dealers` `/about` `/contact` `/cart` `/checkout` `/search` `/sitemap.xml` `/robots.txt` `/api/health` → **200 ทั้งหมด**, `/?s=xlr` → 302
